@@ -43,7 +43,7 @@ if __name__ == "__main__":
 
     # 'lighteval/MATH' is no longer available on huggingface.
     # Use mirror repo: DigitalLearningGmbH/MATH-lighteval
-    data_source = "DigitalLearningGmbH/MATH-lighteval"
+    data_source = "/root/verl/data/tmp"
     print(f"Loading the {data_source} dataset from huggingface...", flush=True)
     if local_dataset_path is not None:
         dataset = datasets.load_dataset(
@@ -55,19 +55,29 @@ if __name__ == "__main__":
         )
 
     train_dataset = dataset["train"]
-    test_dataset = dataset["test"]
+    # test_dataset = dataset["test"]
 
-    instruction_following = "Let's think step by step and output the final answer within \\boxed{}."
+    # instruction_following = "Let's think step by step and output the final answer within \\boxed{}."
+    instruction_following = r'''You are a helpful AI Assistant that provides well-reasoned and detailed responses.
+1. You first think about the reasoning process as an internal monologue, and then provide the user with the answer within \boxed{}.
+2. Respond in the following format: 
+<think>
+think here
+</think>
+<answer>
+boxed result here
+</answer>'''
 
     # add a row to each data item that represents a unique id
     def make_map_fn(split):
         def process_fn(example, idx):
             question = example.pop("problem")
 
-            question = question + " " + instruction_following
+            question = question + "\n\n" + instruction_following
 
-            answer = example.pop("solution")
-            solution = extract_solution(answer)
+            answer = example.pop("answer")
+            # solution = extract_solution(answer)
+            solution = answer
             data = {
                 "data_source": data_source,
                 "prompt": [{"role": "user", "content": question}],
@@ -80,7 +90,7 @@ if __name__ == "__main__":
         return process_fn
 
     train_dataset = train_dataset.map(function=make_map_fn("train"), with_indices=True)
-    test_dataset = test_dataset.map(function=make_map_fn("test"), with_indices=True)
+    # test_dataset = test_dataset.map(function=make_map_fn("test"), with_indices=True)
 
     local_save_dir = args.local_dir
     if local_save_dir is not None:
@@ -91,15 +101,15 @@ if __name__ == "__main__":
     local_dir = os.path.expanduser(local_save_dir)
     hdfs_dir = args.hdfs_dir
 
-    train_dataset.to_parquet(os.path.join(local_dir, "train.parquet"))
-    test_dataset.to_parquet(os.path.join(local_dir, "test.parquet"))
+    train_dataset.to_parquet(os.path.join(local_dir, "test.parquet"))
+    # test_dataset.to_parquet(os.path.join(local_dir, "test.parquet"))
     # Save one example as JSON for reference
     example = train_dataset[0]
-    with open(os.path.join(local_dir, "train_example.json"), "w") as f:
-        json.dump(example, f, indent=2)
-    example = test_dataset[0]
     with open(os.path.join(local_dir, "test_example.json"), "w") as f:
         json.dump(example, f, indent=2)
+    # example = test_dataset[0]
+    # with open(os.path.join(local_dir, "test_example.json"), "w") as f:
+    #     json.dump(example, f, indent=2)
     if hdfs_dir is not None:
         makedirs(hdfs_dir)
 

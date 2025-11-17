@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -uxo pipefail
+# set -uxo pipefail
 
 export VERL_HOME=${VERL_HOME:-"${HOME}/verl"}
 export TRAIN_FILE=${TRAIN_FILE:-"${VERL_HOME}/data/dapo-math-17k.parquet"}

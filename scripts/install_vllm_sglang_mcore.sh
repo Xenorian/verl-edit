@@ -36,7 +36,8 @@ if [ $USE_MEGATRON -eq 1 ]; then
     echo "4. install TransformerEngine and Megatron"
     echo "Notice that TransformerEngine installation can take very long time, please be patient"
     pip install "onnxscript==0.3.1"
-    NVTE_FRAMEWORK=pytorch pip3 install --no-deps git+https://github.com/NVIDIA/TransformerEngine.git@v2.6
+    NVTE_FRAMEWORK=pytorch proxychains pip3 install --no-deps git+https://github.com/NVIDIA/TransformerEngine.git@v2.6
+    pip install --no-build-isolation transformer_engine[pytorch]==2.6
     pip3 install --no-deps git+https://github.com/NVIDIA/Megatron-LM.git@core_v0.13.1
 fi
 
